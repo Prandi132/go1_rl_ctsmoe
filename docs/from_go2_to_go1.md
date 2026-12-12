@@ -16,7 +16,7 @@ The mixed Go1 tasks expose the optional standing support term `env.rewards.still
 
 A Go1 TorchScript policy handles its five-frame history internally. A Go1 ONNX export takes the flattened 225-value policy observation, and the accompanying YAML identifies the observation and action interface. Use the robot and task that match the checkpoint.
 
-Start with the environment setup, task listing, training smoke, and Sim2Sim commands in the [README](../README.md). [Go1 asset sources](../source/go1_rl_moects/go1_rl_moects/assets/SOURCES.md) · [Full command-line reference](cli.md)
+Start with the environment setup, task listing, training smoke, and Sim2Sim commands in the [README](../README.md). [Go1 asset sources](../source/go1_rl_moects/go1_rl_moects/assets/SOURCES.md) · [Full command-line reference](../README.md#cli-reference)
 
 ## Adding another robot
 
