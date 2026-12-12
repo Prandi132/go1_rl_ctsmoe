@@ -1,0 +1,56 @@
+# MuJoCo configuration for policies exported by go1_rl_moects.
+# An explicit --policy takes precedence. Otherwise use the newest Go1 export.
+policy_path: null
+allow_standing_preview: true
+base_body: trunk
+terrain: flat
+terrains:
+  flat: flat.xml
+  stairs: stairs.xml
+  cross_slope: cross_slope.xml
+  cross_stairs: cross_stairs.xml
+  race_track: race_track.xml
+
+simulation_dt: 0.005
+control_decimation: 4
+integrator: implicitfast
+solver: newton
+solver_iterations: 100
+line_search_iterations: 50
+
+motor:
+  # Sim2Sim uses PD. Nominal gains and joint limits come from go1_rl_moects.assets.
+  # Use training to restore the effort model selected by the export metadata.
+  effort_model: fixed
+  # Keep the default Sim2Sim run deterministic. One step is 5 ms.
+  delay_steps: 0
+
+default_angles: [0.1, 0.8, -1.5, -0.1, 0.8, -1.5, 0.1, 1.0, -1.5, -0.1, 1.0, -1.5]
+ang_vel_scale: 0.25
+dof_pos_scale: 1.0
+dof_vel_scale: 0.05
+command_scale: [0.5, 1.0, 1.0]
+action_scale: 0.25
+action_clip: null
+target_angle_clip: [-100.0, 100.0]
+num_actions: 12
+num_obs: 45
+command_kind: command/body/velocity
+command: [0.5, 0.0, 0.0]
+max_velocity_command: [1.0, 1.0, 2.0]
+real_time: true
+
+policy_joint_names: &joint_names
+  - FL_hip_joint
+  - FL_thigh_joint
+  - FL_calf_joint
+  - FR_hip_joint
+  - FR_thigh_joint
+  - FR_calf_joint
+  - RL_hip_joint
+  - RL_thigh_joint
+  - RL_calf_joint
+  - RR_hip_joint
+  - RR_thigh_joint
+  - RR_calf_joint
+mujoco_joint_names: *joint_names

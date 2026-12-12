@@ -1,0 +1,744 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="go1">
+  <!-- Derived from the Go1 MJCF in locomotion/deploy/assets/go1. See ../SOURCES.md. -->
+  <mujoco>
+    <compiler discardvisual="false" strippath="false" fusestatic="false" />
+  </mujoco>
+  <material name="dark">
+    <color rgba="0.2 0.2 0.2 1" />
+  </material>
+  <link name="trunk">
+    <inertial>
+      <origin xyz="0.0223 0.002 -0.0005" rpy="-0.7157650669 -1.563674083 -2.420838801" />
+      <mass value="5.204" />
+      <inertia ixx="0.0716565" ixy="0" ixz="0" iyy="0.0630105" iyz="0" izz="0.0168101" />
+    </inertial>
+    <visual name="trunk_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/trunk.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="trunk_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.26 0.18 0.1" />
+      </geometry>
+    </collision>
+    <collision name="head_collision">
+      <origin xyz="0.24 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.06" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="FR_hip">
+    <inertial>
+      <origin xyz="-0.0049166 0.00762615 -8.865e-05" rpy="1.589640632 0.005719851876 1.527252658" />
+      <mass value="0.68" />
+      <inertia ixx="0.000734064" ixy="0" ixz="0" iyy="0.000468438" iyz="0" izz="0.000398719" />
+    </inertial>
+    <visual name="FR_hip_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/hip.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="FR_hip_collision">
+      <origin xyz="0 -0.03 0" rpy="0 1.570796327 -1.570796327" />
+      <geometry>
+        <cylinder radius="0.05" length="0.02" />
+      </geometry>
+    </collision>
+    <collision name="FR_hip_collision_start">
+      <origin xyz="0 -0.02 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.05" />
+      </geometry>
+    </collision>
+    <collision name="FR_hip_collision_end">
+      <origin xyz="0 -0.04 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.05" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="FR_hip_joint">
+    <parent link="trunk" />
+    <child link="FR_hip" />
+    <origin xyz="0.1881 -0.04675 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.863" upper="0.863" effort="23.7" velocity="30.1" />
+  </joint>
+  <link name="FR_thigh">
+    <inertial>
+      <origin xyz="-0.00304722 0.019315 -0.0305004" rpy="0.08218670176 0.1426575865 1.720047972" />
+      <mass value="1.009" />
+      <inertia ixx="0.00478717" ixy="0" ixz="0" iyy="0.00460903" iyz="0" izz="0.000709268" />
+    </inertial>
+    <visual name="FR_thigh_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/thigh_mirror.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="FR_thigh_collision1">
+      <origin xyz="-0.02 0 -0.08" rpy="0 3.141592654 0" />
+      <geometry>
+        <cylinder radius="0.015" length="0.16" />
+      </geometry>
+    </collision>
+    <collision name="FR_thigh_collision1_start">
+      <origin xyz="-0.02 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="FR_thigh_collision1_end">
+      <origin xyz="-0.02 0 -0.16" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="FR_thigh_collision2">
+      <origin xyz="-0.01 0 -0.05" rpy="0 2.944197094 3.141592654" />
+      <geometry>
+        <cylinder radius="0.015" length="0.1019803903" />
+      </geometry>
+    </collision>
+    <collision name="FR_thigh_collision2_start">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="FR_thigh_collision2_end">
+      <origin xyz="-0.02 0 -0.1" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="FR_thigh_collision3">
+      <origin xyz="-0.01 0 -0.18" rpy="0 2.677945045 0" />
+      <geometry>
+        <cylinder radius="0.015" length="0.04472135955" />
+      </geometry>
+    </collision>
+    <collision name="FR_thigh_collision3_start">
+      <origin xyz="-0.02 0 -0.16" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="FR_thigh_collision3_end">
+      <origin xyz="0 0 -0.2" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="FR_thigh_joint">
+    <parent link="FR_hip" />
+    <child link="FR_thigh" />
+    <origin xyz="0 -0.08 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.686" upper="4.501" effort="23.7" velocity="30.1" />
+  </joint>
+  <link name="FR_calf">
+    <inertial>
+      <origin xyz="0.00429862 0.000976676 -0.146197" rpy="0.01232889351 0.001900112361 1.615142491" />
+      <mass value="0.195862" />
+      <inertia ixx="0.00149767" ixy="0" ixz="0" iyy="0.00148468" iyz="0" izz="3.58427e-05" />
+    </inertial>
+    <visual name="FR_calf_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/calf.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="FR_calf_collision1">
+      <origin xyz="0.01 0 -0.065" rpy="0 2.988943325 0" />
+      <geometry>
+        <cylinder radius="0.01" length="0.1315294644" />
+      </geometry>
+    </collision>
+    <collision name="FR_calf_collision1_start">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="FR_calf_collision1_end">
+      <origin xyz="0.02 0 -0.13" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="FR_calf_collision2">
+      <origin xyz="0.01 0 -0.165" rpy="0 2.863292995 3.141592654" />
+      <geometry>
+        <cylinder radius="0.01" length="0.07280109889" />
+      </geometry>
+    </collision>
+    <collision name="FR_calf_collision2_start">
+      <origin xyz="0.02 0 -0.13" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="FR_calf_collision2_end">
+      <origin xyz="0 0 -0.2" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="FR_foot_collision">
+      <origin xyz="0 0 -0.213" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.023" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="FR_calf_joint">
+    <parent link="FR_thigh" />
+    <child link="FR_calf" />
+    <origin xyz="0 0 -0.213" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.818" upper="-0.888" effort="35.55" velocity="20.06" />
+  </joint>
+  <link name="FL_hip">
+    <inertial>
+      <origin xyz="-0.0049166 -0.00762615 -8.865e-05" rpy="1.589640632 -0.005719851876 1.614339996" />
+      <mass value="0.68" />
+      <inertia ixx="0.000734064" ixy="0" ixz="0" iyy="0.000468438" iyz="0" izz="0.000398719" />
+    </inertial>
+    <visual name="FL_hip_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/hip.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="FL_hip_collision">
+      <origin xyz="0 0.03 0" rpy="0 1.570796327 1.570796327" />
+      <geometry>
+        <cylinder radius="0.05" length="0.02" />
+      </geometry>
+    </collision>
+    <collision name="FL_hip_collision_start">
+      <origin xyz="0 0.02 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.05" />
+      </geometry>
+    </collision>
+    <collision name="FL_hip_collision_end">
+      <origin xyz="0 0.04 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.05" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="FL_hip_joint">
+    <parent link="trunk" />
+    <child link="FL_hip" />
+    <origin xyz="0.1881 0.04675 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.863" upper="0.863" effort="23.7" velocity="30.1" />
+  </joint>
+  <link name="FL_thigh">
+    <inertial>
+      <origin xyz="-0.00304722 -0.019315 -0.0305004" rpy="0.08218670176 -0.1426575865 1.421544682" />
+      <mass value="1.009" />
+      <inertia ixx="0.00478717" ixy="0" ixz="0" iyy="0.00460903" iyz="0" izz="0.000709268" />
+    </inertial>
+    <visual name="FL_thigh_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/thigh.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="FL_thigh_collision1">
+      <origin xyz="-0.02 0 -0.08" rpy="0 3.141592654 0" />
+      <geometry>
+        <cylinder radius="0.015" length="0.16" />
+      </geometry>
+    </collision>
+    <collision name="FL_thigh_collision1_start">
+      <origin xyz="-0.02 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="FL_thigh_collision1_end">
+      <origin xyz="-0.02 0 -0.16" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="FL_thigh_collision2">
+      <origin xyz="-0.01 0 -0.05" rpy="0 2.944197094 3.141592654" />
+      <geometry>
+        <cylinder radius="0.015" length="0.1019803903" />
+      </geometry>
+    </collision>
+    <collision name="FL_thigh_collision2_start">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="FL_thigh_collision2_end">
+      <origin xyz="-0.02 0 -0.1" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="FL_thigh_collision3">
+      <origin xyz="-0.01 0 -0.18" rpy="0 2.677945045 0" />
+      <geometry>
+        <cylinder radius="0.015" length="0.04472135955" />
+      </geometry>
+    </collision>
+    <collision name="FL_thigh_collision3_start">
+      <origin xyz="-0.02 0 -0.16" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="FL_thigh_collision3_end">
+      <origin xyz="0 0 -0.2" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="FL_thigh_joint">
+    <parent link="FL_hip" />
+    <child link="FL_thigh" />
+    <origin xyz="0 0.08 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.686" upper="4.501" effort="23.7" velocity="30.1" />
+  </joint>
+  <link name="FL_calf">
+    <inertial>
+      <origin xyz="0.00429862 0.000976676 -0.146197" rpy="0.01232889351 0.001900112361 1.615142491" />
+      <mass value="0.195862" />
+      <inertia ixx="0.00149767" ixy="0" ixz="0" iyy="0.00148468" iyz="0" izz="3.58427e-05" />
+    </inertial>
+    <visual name="FL_calf_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/calf.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="FL_calf_collision1">
+      <origin xyz="0.01 0 -0.065" rpy="0 2.988943325 0" />
+      <geometry>
+        <cylinder radius="0.01" length="0.1315294644" />
+      </geometry>
+    </collision>
+    <collision name="FL_calf_collision1_start">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="FL_calf_collision1_end">
+      <origin xyz="0.02 0 -0.13" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="FL_calf_collision2">
+      <origin xyz="0.01 0 -0.165" rpy="0 2.863292995 3.141592654" />
+      <geometry>
+        <cylinder radius="0.01" length="0.07280109889" />
+      </geometry>
+    </collision>
+    <collision name="FL_calf_collision2_start">
+      <origin xyz="0.02 0 -0.13" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="FL_calf_collision2_end">
+      <origin xyz="0 0 -0.2" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="FL_foot_collision">
+      <origin xyz="0 0 -0.213" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.023" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="FL_calf_joint">
+    <parent link="FL_thigh" />
+    <child link="FL_calf" />
+    <origin xyz="0 0 -0.213" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.818" upper="-0.888" effort="35.55" velocity="20.06" />
+  </joint>
+  <link name="RR_hip">
+    <inertial>
+      <origin xyz="0.0049166 0.00762615 -8.865e-05" rpy="1.551952022 0.005719851876 1.614339996" />
+      <mass value="0.68" />
+      <inertia ixx="0.000734064" ixy="0" ixz="0" iyy="0.000468438" iyz="0" izz="0.000398719" />
+    </inertial>
+    <visual name="RR_hip_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 -3.141592654" />
+      <geometry>
+        <mesh filename="meshes/hip.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="RR_hip_collision">
+      <origin xyz="0 -0.03 0" rpy="0 1.570796327 -1.570796327" />
+      <geometry>
+        <cylinder radius="0.05" length="0.02" />
+      </geometry>
+    </collision>
+    <collision name="RR_hip_collision_start">
+      <origin xyz="0 -0.02 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.05" />
+      </geometry>
+    </collision>
+    <collision name="RR_hip_collision_end">
+      <origin xyz="0 -0.04 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.05" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="RR_hip_joint">
+    <parent link="trunk" />
+    <child link="RR_hip" />
+    <origin xyz="-0.1881 -0.04675 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.863" upper="0.863" effort="23.7" velocity="30.1" />
+  </joint>
+  <link name="RR_thigh">
+    <inertial>
+      <origin xyz="-0.00304722 0.019315 -0.0305004" rpy="0.08218670176 0.1426575865 1.720047972" />
+      <mass value="1.009" />
+      <inertia ixx="0.00478717" ixy="0" ixz="0" iyy="0.00460903" iyz="0" izz="0.000709268" />
+    </inertial>
+    <visual name="RR_thigh_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/thigh_mirror.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="RR_thigh_collision1">
+      <origin xyz="-0.02 0 -0.08" rpy="0 3.141592654 0" />
+      <geometry>
+        <cylinder radius="0.015" length="0.16" />
+      </geometry>
+    </collision>
+    <collision name="RR_thigh_collision1_start">
+      <origin xyz="-0.02 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="RR_thigh_collision1_end">
+      <origin xyz="-0.02 0 -0.16" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="RR_thigh_collision2">
+      <origin xyz="-0.01 0 -0.05" rpy="0 2.944197094 3.141592654" />
+      <geometry>
+        <cylinder radius="0.015" length="0.1019803903" />
+      </geometry>
+    </collision>
+    <collision name="RR_thigh_collision2_start">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="RR_thigh_collision2_end">
+      <origin xyz="-0.02 0 -0.1" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="RR_thigh_collision3">
+      <origin xyz="-0.01 0 -0.18" rpy="0 2.677945045 0" />
+      <geometry>
+        <cylinder radius="0.015" length="0.04472135955" />
+      </geometry>
+    </collision>
+    <collision name="RR_thigh_collision3_start">
+      <origin xyz="-0.02 0 -0.16" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="RR_thigh_collision3_end">
+      <origin xyz="0 0 -0.2" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="RR_thigh_joint">
+    <parent link="RR_hip" />
+    <child link="RR_thigh" />
+    <origin xyz="0 -0.08 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.686" upper="4.501" effort="23.7" velocity="30.1" />
+  </joint>
+  <link name="RR_calf">
+    <inertial>
+      <origin xyz="0.00429862 0.000976676 -0.146197" rpy="0.01232889351 0.001900112361 1.615142491" />
+      <mass value="0.195862" />
+      <inertia ixx="0.00149767" ixy="0" ixz="0" iyy="0.00148468" iyz="0" izz="3.58427e-05" />
+    </inertial>
+    <visual name="RR_calf_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/calf.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="RR_calf_collision1">
+      <origin xyz="0.01 0 -0.065" rpy="0 2.988943325 0" />
+      <geometry>
+        <cylinder radius="0.01" length="0.1315294644" />
+      </geometry>
+    </collision>
+    <collision name="RR_calf_collision1_start">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="RR_calf_collision1_end">
+      <origin xyz="0.02 0 -0.13" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="RR_calf_collision2">
+      <origin xyz="0.01 0 -0.165" rpy="0 2.863292995 3.141592654" />
+      <geometry>
+        <cylinder radius="0.01" length="0.07280109889" />
+      </geometry>
+    </collision>
+    <collision name="RR_calf_collision2_start">
+      <origin xyz="0.02 0 -0.13" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="RR_calf_collision2_end">
+      <origin xyz="0 0 -0.2" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="RR_foot_collision">
+      <origin xyz="0 0 -0.213" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.023" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="RR_calf_joint">
+    <parent link="RR_thigh" />
+    <child link="RR_calf" />
+    <origin xyz="0 0 -0.213" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.818" upper="-0.888" effort="35.55" velocity="20.06" />
+  </joint>
+  <link name="RL_hip">
+    <inertial>
+      <origin xyz="0.0049166 -0.00762615 -8.865e-05" rpy="1.551952022 -0.005719851876 1.527252658" />
+      <mass value="0.68" />
+      <inertia ixx="0.000734064" ixy="0" ixz="0" iyy="0.000468438" iyz="0" izz="0.000398719" />
+    </inertial>
+    <visual name="RL_hip_visual_0">
+      <origin xyz="0 0 0" rpy="3.141592654 0 3.141592654" />
+      <geometry>
+        <mesh filename="meshes/hip.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="RL_hip_collision">
+      <origin xyz="0 0.03 0" rpy="0 1.570796327 1.570796327" />
+      <geometry>
+        <cylinder radius="0.05" length="0.02" />
+      </geometry>
+    </collision>
+    <collision name="RL_hip_collision_start">
+      <origin xyz="0 0.02 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.05" />
+      </geometry>
+    </collision>
+    <collision name="RL_hip_collision_end">
+      <origin xyz="0 0.04 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.05" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="RL_hip_joint">
+    <parent link="trunk" />
+    <child link="RL_hip" />
+    <origin xyz="-0.1881 0.04675 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.863" upper="0.863" effort="23.7" velocity="30.1" />
+  </joint>
+  <link name="RL_thigh">
+    <inertial>
+      <origin xyz="-0.00304722 -0.019315 -0.0305004" rpy="0.08218670176 -0.1426575865 1.421544682" />
+      <mass value="1.009" />
+      <inertia ixx="0.00478717" ixy="0" ixz="0" iyy="0.00460903" iyz="0" izz="0.000709268" />
+    </inertial>
+    <visual name="RL_thigh_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/thigh.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="RL_thigh_collision1">
+      <origin xyz="-0.02 0 -0.08" rpy="0 3.141592654 0" />
+      <geometry>
+        <cylinder radius="0.015" length="0.16" />
+      </geometry>
+    </collision>
+    <collision name="RL_thigh_collision1_start">
+      <origin xyz="-0.02 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="RL_thigh_collision1_end">
+      <origin xyz="-0.02 0 -0.16" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="RL_thigh_collision2">
+      <origin xyz="-0.01 0 -0.05" rpy="0 2.944197094 3.141592654" />
+      <geometry>
+        <cylinder radius="0.015" length="0.1019803903" />
+      </geometry>
+    </collision>
+    <collision name="RL_thigh_collision2_start">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="RL_thigh_collision2_end">
+      <origin xyz="-0.02 0 -0.1" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="RL_thigh_collision3">
+      <origin xyz="-0.01 0 -0.18" rpy="0 2.677945045 0" />
+      <geometry>
+        <cylinder radius="0.015" length="0.04472135955" />
+      </geometry>
+    </collision>
+    <collision name="RL_thigh_collision3_start">
+      <origin xyz="-0.02 0 -0.16" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+    <collision name="RL_thigh_collision3_end">
+      <origin xyz="0 0 -0.2" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.015" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="RL_thigh_joint">
+    <parent link="RL_hip" />
+    <child link="RL_thigh" />
+    <origin xyz="0 0.08 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.686" upper="4.501" effort="23.7" velocity="30.1" />
+  </joint>
+  <link name="RL_calf">
+    <inertial>
+      <origin xyz="0.00429862 0.000976676 -0.146197" rpy="0.01232889351 0.001900112361 1.615142491" />
+      <mass value="0.195862" />
+      <inertia ixx="0.00149767" ixy="0" ixz="0" iyy="0.00148468" iyz="0" izz="3.58427e-05" />
+    </inertial>
+    <visual name="RL_calf_visual_0">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/calf.stl" />
+      </geometry>
+      <material name="dark" />
+    </visual>
+    <collision name="RL_calf_collision1">
+      <origin xyz="0.01 0 -0.065" rpy="0 2.988943325 0" />
+      <geometry>
+        <cylinder radius="0.01" length="0.1315294644" />
+      </geometry>
+    </collision>
+    <collision name="RL_calf_collision1_start">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="RL_calf_collision1_end">
+      <origin xyz="0.02 0 -0.13" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="RL_calf_collision2">
+      <origin xyz="0.01 0 -0.165" rpy="0 2.863292995 3.141592654" />
+      <geometry>
+        <cylinder radius="0.01" length="0.07280109889" />
+      </geometry>
+    </collision>
+    <collision name="RL_calf_collision2_start">
+      <origin xyz="0.02 0 -0.13" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="RL_calf_collision2_end">
+      <origin xyz="0 0 -0.2" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.01" />
+      </geometry>
+    </collision>
+    <collision name="RL_foot_collision">
+      <origin xyz="0 0 -0.213" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.023" />
+      </geometry>
+    </collision>
+  </link>
+  <joint type="revolute" name="RL_calf_joint">
+    <parent link="RL_thigh" />
+    <child link="RL_calf" />
+    <origin xyz="0 0 -0.213" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.818" upper="-0.888" effort="35.55" velocity="20.06" />
+  </joint>
+</robot>

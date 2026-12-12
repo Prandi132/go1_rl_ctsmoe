@@ -1,0 +1,4 @@
+<mujoco model="go1 cross_slope">
+  <include file="go1.xml"/>
+  <include file="../../common/terrains/cross_slope.xml"/>
+</mujoco>

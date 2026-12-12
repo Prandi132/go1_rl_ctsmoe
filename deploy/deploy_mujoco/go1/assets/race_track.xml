@@ -1,0 +1,4 @@
+<mujoco model="go1 race_track">
+  <include file="go1.xml"/>
+  <include file="../../common/terrains/race_track.xml"/>
+</mujoco>
