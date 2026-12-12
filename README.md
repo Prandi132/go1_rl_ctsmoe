@@ -85,8 +85,8 @@ Choose `flat`, `stairs`, `cross_slope`, `cross_stairs`, or `race_track`. Use `--
 ## What changed for Go1
 
 - **Standing support reward.** The mixed-terrain tasks can penalize each foot for insufficient upward support after the robot has received a near-zero command for 0.2 s. Each foot below 5 N contributes to the penalty on all terrain types. This targets the observed one-foot lift while standing. The B experiments enabled it with `env.rewards.still_foot_support.weight=-0.5`. Its default weight is zero.
-- **Go1 actuation and randomization.** Training uses the Go1 DC torque–speed envelope and nominal PD gains of 20 and 0.5. At reset, the gains vary by ±10%, the command delay is sampled from 0 to 4 physics steps, and each joint target receives an offset of up to ±0.035 rad.
-- **Policy interface and curriculum.** Go1 uses five frames of 45 observations, 12 joint-position outputs, and 4,096 environments by default. Curriculum milestones scale by the number of rollout samples per iteration.
+- **Go1 actuator adaptation.** The Go1 DC torque–speed envelope and joint limits replace the Go2 motor model. Nominal gains change from Kp 25 and Kd 0.5 to Kp 20 and Kd 0.5. The reset-time randomizations are inherited from Go2: ±10% gain variation, 0–4 physics steps of command delay, and up to ±0.035 rad of per-joint target offset.
+- **Observation history and curriculum scaling.** Go1 retains 45 observations per frame and 12 joint-position outputs. It uses 5 history frames instead of 10 and defaults to 4,096 parallel environments. It inherits the upstream curricula and scales iteration-based milestones by rollout sample count.
 - **Sim2Sim.** The Go1 MuJoCo runner provides interactive commands and an effort-model setting for comparing fixed torque caps with the training envelope.
 
 The [migration guide](docs/from_go2_to_go1.md#adding-another-robot) covers how to add a robot asset, define its policy interface, model its actuator, and register and verify a training task.

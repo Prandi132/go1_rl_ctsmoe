@@ -5,10 +5,10 @@
 | Component | Go1 adaptation |
 | --- | --- |
 | Articulation | Uses the Go1 USD and the `trunk` link. Go1 URDF and MuJoCo XML are provided for inspection and simulation. |
-| Observations | 45 policy values per frame, with a five-frame history. Privileged training observations remain separate. |
+| Observations | Keeps 45 policy values per frame. History changes from 10 frames on Go2 to 5 on Go1. Privileged training observations remain separate. |
 | Actions | 12 joint-position offsets with scale 0.25. The policy runs every 20 ms, with 5 ms physics steps. |
-| Training actuator | Go1 DC torque–speed envelope and nominal gains Kp 20, Kd 0.5. Defaults to ±10% gain variation, 0–4 physics steps of command delay, and per-joint target offset variation of ±0.035 rad, sampled at episode reset. |
-| Training schedule | 4,096 parallel environments by default. Go1 scales iteration-based curricula by samples collected and exposes `--original-curriculum` for the upstream milestones. |
+| Training actuator | Uses the Go1 DC torque–speed envelope and joint limits. Nominal Kp changes from 25 to 20, and Kd is 0.5. Inherits Go2's reset-time randomizations: ±10% PD gains, 0–4 physics steps of command delay, and ±0.035 rad of per-joint target offset. |
+| Training schedule | Go1 defaults to 4,096 parallel environments. It inherits the Go2 curricula and scales iteration-based milestones by samples collected per iteration. Use `--original-curriculum` for the upstream milestones. |
 | Tasks | Go1 flat PPO, mixed PPO, and mixed MoE-CTS. |
 | Standalone MuJoCo | Uses Go1 nominal PD and fixed torque caps by default. An evaluation config can select the training effort model from checkpoint metadata. |
 
