@@ -1,6 +1,6 @@
 # go1_rl_moects
 
-`go1_rl_moects` 用于在 Isaac Lab 3.0 中训练 Unitree Go1 行走策略，用 Newton GL 交互回放，并在独立 MuJoCo 中验证导出的策略。本项目由 Go2 RL Lab 的 `lab3.0` 分支适配而来，发布仓库仅提供 Go1 任务。[English](README.md) · [从 Go2 到 Go1](docs/from_go2_to_go1.zh-CN.md)
+`go1_rl_moects` 用于在 Isaac Lab 3.0 中训练 Unitree Go1 行走策略，用 Newton GL 交互回放，并在独立 MuJoCo 中验证导出的策略。本项目由 Go2 RL Lab 的 `lab3.0` 分支适配而来，发布仓库仅提供 Go1 任务。[English](README.md) · [从 Go2 到 Go1](docs/from_go2_to_go1.zh-CN.md) · [命令行参考](docs/cli.zh-CN.md)
 
 ## 安装
 
@@ -49,6 +49,24 @@ uv pip install "isaaclab[isaacsim,rerun]==3.0.0" tensorboard \
 
 镜像根目录应包含 `Isaac/IsaacLab/`。下载的 NVIDIA 资产缓存在 `source/go1_rl_moects/go1_rl_moects/assets/`。Go1 的 STL 网格使用 Git LFS 管理。
 
+## 脚本入口
+
+在仓库根目录运行 `./go1_rl_moects.sh <模式> [参数]`。最前面的模式决定后续参数由哪个程序处理。
+
+| 模式 | 用途 |
+| --- | --- |
+| `--install` / `-i` | 安装依赖和项目源码包 |
+| `--fetch-go1-assets` | 下载 Go1 仿真资产，可指定资产镜像 |
+| `--generate-vscode-settings` / `-g` | 生成 VS Code 设置 |
+| `--list` / `-l` | 列出已注册的任务 |
+| `--train` / `-t` | 训练或从 checkpoint 续训 |
+| `--train-distributed` | 单机多卡训练 |
+| `--play` / `-p` | Isaac Lab 回放并导出策略 |
+| `--deploy-mujoco` | 独立 MuJoCo Sim2Sim |
+| `--help` / `-h` | 查看入口，或接在具体模式后查看帮助 |
+
+[完整参数表](docs/cli.zh-CN.md)包含训练随机化、续训、日志、RoboGauge、回放终止行为、可视化端口、录像、MuJoCo 和独立工具。
+
 ## 训练和回放
 
 | Go1 任务 | 算法 | 地形 |
@@ -71,16 +89,39 @@ uv pip install "isaaclab[isaacsim,rerun]==3.0.0" tensorboard \
   --interactive --num_envs 2 --checkpoint /path/to/model_2000.pt
 ```
 
-训练写入 `logs/rsl_rl/`。续训时选择相同任务，并传入 `--resume --checkpoint /path/to/model.pt`。仅导出时可将 `--interactive` 换成 `--viz none`。回放会在 checkpoint 旁的 `exported/` 下生成 `policy.pt`、`policy.onnx` 和 `config.yaml`，导出模型和 YAML 应成对使用。
+训练产物保存在 `logs/rsl_rl/<experiment>/<run>/`，其中 `params/env.yaml` 和 `params/agent.yaml` 记录实际运行配置。下面的续训从所选 checkpoint 再训练 50,000 轮，每 2,000 轮保存。多卡命令中的环境数按 GPU 进程计算。
+
+```bash
+# 继续训练，每 2000 轮保存
+./go1_rl_moects.sh --train --task go1-mixed-moe-cts --resume \
+  --checkpoint /path/to/model_50000.pt --physics newton_mjwarp --viz none \
+  --num_envs 4096 --max_iterations 50000 agent.save_interval=2000
+
+# 两张 GPU，总共 4096 个并行环境
+CUDA_VISIBLE_DEVICES=0,1 ./go1_rl_moects.sh --train-distributed \
+  --task go1-mixed-moe-cts --num_envs 2048 --viz none
+```
+
+Newton GL 互动回放默认在触发终止后继续仿真，通过界面的 `Reset robots` 手动重置。回放开始前会在 checkpoint 旁的 `exported/` 下生成 TorchScript `policy.pt`、`policy.onnx` 和配套 `config.yaml`。只需要导出时，把 `--interactive` 换成 `--viz none`，看到 `Exported model configuration to` 后即可按 Ctrl+C。训练 checkpoint 和导出策略都使用 `.pt` 扩展名，MuJoCo 的 `--policy` 应指向导出的 `exported/policy.pt`。
+
+训练期间也可用独立的 RoboGauge 服务评估策略。[RoboGauge 配置](docs/cli.zh-CN.md#robogauge)
 
 ## MuJoCo Sim2Sim
 
+可选地形为 `flat`、`stairs`、`cross_slope`、`cross_stairs` 和 `race_track`。速度指令按机身坐标系排列为前向、横向和偏航，单位依次为 m/s、m/s、rad/s。下列命令分别用于互动测试和定时复现。
+
 ```bash
-./go1_rl_moects.sh --deploy-mujoco --robot go1 --terrain flat \
-  --interactive --policy /path/to/exported/policy.pt
+# 平地互动测试
+./go1_rl_moects.sh --deploy-mujoco --terrain flat --interactive \
+  --policy /path/to/exported/policy.pt
+
+# 以 0.5 m/s 前进，运行 10 秒并录制
+./go1_rl_moects.sh --deploy-mujoco --terrain stairs --no-joystick \
+  --policy /path/to/exported/policy.pt --command 0.5 0 0 \
+  --headless --duration 10 --save-video --video-path /tmp/go1-stairs.mp4
 ```
 
-可选地形为 `flat`、`stairs`、`cross_slope`、`cross_stairs` 和 `race_track`。用 `--command VX VY YAW_RATE` 输入固定指令，用 `--headless --duration 10` 做指定时长的无窗口测试。Go1 独立 MuJoCo 默认使用固定力矩限幅。自定义 MuJoCo 配置中可以设置 `motor.effort_model: training`，按训练元数据选择力矩模型。
+无窗口录像仍需要可用的离屏渲染环境。Go1 MuJoCo 默认使用 PD 和固定力矩限幅。自定义运行器配置中可设置 `motor.effort_model: training`，按导出元数据选择训练力矩模型。[MuJoCo 全部参数](docs/cli.zh-CN.md#mujoco-sim2sim)
 
 ## 相对原 Go2 项目的修改
 
@@ -91,8 +132,20 @@ uv pip install "isaaclab[isaacsim,rerun]==3.0.0" tensorboard \
 
 [从 Go2 到 Go1](docs/from_go2_to_go1.zh-CN.md)还介绍了如何为新机器人接入资产、约定策略输入输出、建模执行器并验证训练和回放。
 
-## 源码与致谢
+## 工作区目录
 
-Go1 资产与任务位于 `source/go1_rl_moects/`。可复用环境模块位于 `source/locomotion_rl_lab/`，算法实现位于 `source/rsl_rl/`。`scripts/` 提供命令入口，`deploy/deploy_mujoco/` 提供独立仿真。
+| 目录 | 用途 |
+| --- | --- |
+| [`scripts/rsl_rl/`](scripts/rsl_rl/) | 训练与回放入口、参数解析、录像、互动控制与终止处理 |
+| [`scripts/utils/`](scripts/utils/) | 任务发现、依赖检查、Go1 资产下载、VS Code 设置 |
+| [`scripts/tools/`](scripts/tools/) | URDF 转 USD 和 GPU 利用率辅助工具 |
+| [`source/go1_rl_moects/go1_rl_moects/assets/`](source/go1_rl_moects/go1_rl_moects/assets/) | Go1 机器人与执行器定义、URDF 和资产来源 |
+| [`source/go1_rl_moects/go1_rl_moects/tasks/`](source/go1_rl_moects/go1_rl_moects/tasks/) | Go1 任务注册、平地与混合地形配置、执行器随机化和奖励设置 |
+| [`source/locomotion_rl_lab/locomotion_rl_lab/`](source/locomotion_rl_lab/locomotion_rl_lab/) | 共用环境、速度指令、地形、观测、奖励、课程、物理后端和对称映射 |
+| [`source/rsl_rl/rsl_rl/`](source/rsl_rl/rsl_rl/) | 向量环境封装、PPO、MoE-CTS、采样与日志、导出及 RoboGauge 对接 |
+| [`deploy/deploy_mujoco/`](deploy/deploy_mujoco/) | 独立 Go1 仿真、执行器与运行配置、场景 XML、指令输入和渲染 |
+| [`docs/`](docs/) | 命令行参考、机器人迁移指南和第三方许可 |
+
+## 致谢
 
 本项目基于 [Go2 RL Lab](https://github.com/wty-yy/go2_rl_lab/tree/lab3.0)、[Isaac Lab](https://github.com/isaac-sim/IsaacLab) 和 [RSL-RL](https://github.com/leggedrobotics/rsl_rl)。见 [LICENSE](LICENSE)、[第三方许可](docs/licenses/)和 [Go1 资产来源](source/go1_rl_moects/go1_rl_moects/assets/SOURCES.md)。

@@ -16,7 +16,7 @@ Go1 混合地形额外提供可选的静止承重奖励 `env.rewards.still_foot_
 
 Go1 的 TorchScript 策略在内部维护 5 帧历史。ONNX 接收展平后的 225 维策略观测，配套 YAML 记录观测和动作接口。回放和部署时要选与 checkpoint 匹配的任务和机器人。
 
-安装环境、列出任务、冒烟训练和 Sim2Sim 的命令见 [README](../README.zh-CN.md)。[Go1 资产来源](../source/go1_rl_moects/go1_rl_moects/assets/SOURCES.md)
+安装环境、列出任务、冒烟训练和 Sim2Sim 的命令见 [README](../README.zh-CN.md)。[Go1 资产来源](../source/go1_rl_moects/go1_rl_moects/assets/SOURCES.md) · [完整命令行参数](cli.zh-CN.md)
 
 ## 接入其他机器人
 
