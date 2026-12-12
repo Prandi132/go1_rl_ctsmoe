@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Tianyang Wu
 # SPDX-License-Identifier: MIT
 
-"""Configuration schema for the MoE-CTS algorithm package."""
+"""Configuration schema for the CTS-MoE algorithm package."""
 
 from dataclasses import MISSING
 from typing import Literal
@@ -13,7 +13,7 @@ from rsl_rl.utils.robogauge_evaluator import RoboGaugeEvaluatorCfg
 
 
 @configclass
-class MoeCtsSymmetryCfg:
+class CtsMoeSymmetryCfg:
     """Optional symmetry augmentation for segmented teacher/student batches."""
 
     use_symmetric_augmentation: bool = True
@@ -21,10 +21,10 @@ class MoeCtsSymmetryCfg:
 
 
 @configclass
-class RslRlMoeCtsActorCriticCfg:
+class RslRlCtsMoeActorCriticCfg:
     """Teacher/student policy-network configuration."""
 
-    class_name: str = "rsl_rl.moe_cts:ActorCriticMoECTS"
+    class_name: str = "rsl_rl.cts_moe:ActorCriticCTSMoE"
     init_noise_std: float = MISSING
     noise_std_type: Literal["scalar", "log"] = "scalar"
     state_dependent_std: bool = False
@@ -41,10 +41,10 @@ class RslRlMoeCtsActorCriticCfg:
 
 
 @configclass
-class RslRlMoeCtsAlgorithmCfg:
+class RslRlCtsMoeAlgorithmCfg:
     """Concurrent teacher/student PPO and latent-distillation configuration."""
 
-    class_name: str = "rsl_rl.moe_cts:MoECTS"
+    class_name: str = "rsl_rl.cts_moe:CTSMoE"
     num_learning_epochs: int = MISSING
     num_mini_batches: int = MISSING
     learning_rate: float = MISSING
@@ -63,22 +63,22 @@ class RslRlMoeCtsAlgorithmCfg:
     betas: tuple[float, float] = (0.9, 0.999)
     weight_decay: float = 0.0
     normalize_advantage_per_mini_batch: bool = False
-    symmetry_cfg: MoeCtsSymmetryCfg | None = None
+    symmetry_cfg: CtsMoeSymmetryCfg | None = None
 
 
 @configclass
-class RslRlMoeCtsRunnerCfg(RslRlBaseRunnerCfg):
-    """Runner configuration for MoE-CTS."""
+class RslRlCtsMoeRunnerCfg(RslRlBaseRunnerCfg):
+    """Runner configuration for CTS-MoE."""
 
-    class_name: str = "rsl_rl.moe_cts:MoeCtsRunner"
-    policy: RslRlMoeCtsActorCriticCfg = MISSING
-    algorithm: RslRlMoeCtsAlgorithmCfg = MISSING
+    class_name: str = "rsl_rl.cts_moe:CtsMoeRunner"
+    policy: RslRlCtsMoeActorCriticCfg = MISSING
+    algorithm: RslRlCtsMoeAlgorithmCfg = MISSING
     robogauge: RoboGaugeEvaluatorCfg = RoboGaugeEvaluatorCfg()
 
 
 __all__ = [
-    "MoeCtsSymmetryCfg",
-    "RslRlMoeCtsActorCriticCfg",
-    "RslRlMoeCtsAlgorithmCfg",
-    "RslRlMoeCtsRunnerCfg",
+    "CtsMoeSymmetryCfg",
+    "RslRlCtsMoeActorCriticCfg",
+    "RslRlCtsMoeAlgorithmCfg",
+    "RslRlCtsMoeRunnerCfg",
 ]

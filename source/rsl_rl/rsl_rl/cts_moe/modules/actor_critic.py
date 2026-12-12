@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Tianyang Wu
 # SPDX-License-Identifier: MIT
 
-"""Teacher/student actor-critic model for MoE-CTS."""
+"""Teacher/student actor-critic model for CTS-MoE."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ class StudentMoEEncoder(nn.Module):
         return self.norm_layer(latent), weights
 
 
-class ActorCriticMoECTS(nn.Module):
+class ActorCriticCTSMoE(nn.Module):
     """Concurrent teacher/student actor-critic with a student MoE encoder."""
 
     def __init__(
@@ -68,11 +68,11 @@ class ActorCriticMoECTS(nn.Module):
     ) -> None:
         super().__init__()
         if kwargs:
-            raise TypeError(f"Unexpected ActorCriticMoECTS arguments: {sorted(kwargs)}")
+            raise TypeError(f"Unexpected ActorCriticCTSMoE arguments: {sorted(kwargs)}")
         required_groups = {"policy", "critic", "single_obs"}
         missing_groups = required_groups.difference(obs.keys())
         if missing_groups:
-            raise ValueError(f"ActorCriticMoECTS is missing observation groups: {sorted(missing_groups)}")
+            raise ValueError(f"ActorCriticCTSMoE is missing observation groups: {sorted(missing_groups)}")
         if norm_type not in {"l2norm", "simnorm"}:
             raise ValueError(f"Unsupported latent normalization {norm_type!r}.")
 
@@ -138,7 +138,7 @@ class ActorCriticMoECTS(nn.Module):
         return None
 
     def forward(self, *args: Any, **kwargs: Any) -> NoReturn:
-        raise NotImplementedError("Use act(), act_inference(), or evaluate() with ActorCriticMoECTS.")
+        raise NotImplementedError("Use act(), act_inference(), or evaluate() with ActorCriticCTSMoE.")
 
     @property
     def action_mean(self) -> torch.Tensor:
@@ -236,9 +236,9 @@ def _observation_dimension(obs: TensorDict, groups: list[str], role: str) -> int
         if group not in obs.keys():
             raise ValueError(f"Unknown {role} observation group {group!r}.")
         if len(obs[group].shape) != 2:
-            raise ValueError(f"ActorCriticMoECTS only supports flat observations, got {group}: {obs[group].shape}.")
+            raise ValueError(f"ActorCriticCTSMoE only supports flat observations, got {group}: {obs[group].shape}.")
         dimension += int(obs[group].shape[-1])
     return dimension
 
 
-__all__ = ["ActorCriticMoECTS", "StudentMoEEncoder"]
+__all__ = ["ActorCriticCTSMoE", "StudentMoEEncoder"]

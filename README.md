@@ -1,6 +1,32 @@
-# go1_rl_moects
+# go1_rl_ctsmoe
 
-`go1_rl_moects` trains Unitree Go1 locomotion policies in Isaac Lab 3.0, supports interactive playback in Newton GL, and validates exported policies in standalone MuJoCo. This project adapts the upstream Go2 RL Lab `lab3.0` branch and is packaged as a standalone Go1 workspace. [中文](README.zh-CN.md) · [From Go2 to Go1](docs/from_go2_to_go1.md) · [CLI reference](#cli-reference)
+`go1_rl_ctsmoe` trains Unitree Go1 locomotion policies in Isaac Lab 3.0, supports interactive playback in Newton GL, and validates exported policies in standalone MuJoCo. This project adapts the upstream Go2 RL Lab `lab3.0` branch and is packaged as a standalone Go1 workspace. [中文](README.zh-CN.md) · [From Go2 to Go1](docs/from_go2_to_go1.md) · [CLI reference](#cli-reference)
+
+## Project overview
+
+The main task, `go1-mixed-cts-moe`, trains a Unitree Go1 to follow body-frame forward, lateral, and yaw-rate commands across mixed terrain. The workspace includes flat-ground and mixed-terrain PPO baselines, Isaac Lab training and playback, TorchScript and ONNX export, and standalone MuJoCo Sim2Sim. Go1-specific code supplies the robot model, actuator limits, domain randomization, and an optional reward for maintaining support on all four feet when commanded to stand still.
+
+## CTS-MoE architecture
+
+**CTS-MoE** combines Concurrent Teacher–Student reinforcement learning with a dense mixture of experts in the student encoder. This implementation comes from the Go2 RL Lab training stack and uses onboard proprioception and command history at inference. [CTS paper](https://arxiv.org/abs/2405.10830) · [Go2 RL Lab implementation](https://github.com/wty-yy/go2_rl_lab/tree/lab3.0)
+
+| Network | Inputs | Output |
+| --- | --- | --- |
+| Teacher encoder | Privileged simulation observations, including base linear velocity, foot contact forces, and terrain heights | A 32-dimensional teacher latent |
+| Student encoder | Five 45-dimensional frames containing angular velocity, projected gravity, commanded velocity, relative joint positions and velocities, and the previous action | A 32-dimensional student latent |
+| Shared actor | Latest 45-dimensional policy frame concatenated with the 32-dimensional latent of the active branch | Mean of the 12-dimensional joint-position action distribution during training, used directly at inference |
+| Shared critic | Privileged observations concatenated with the detached teacher or student latent | Scalar value estimate for PPO |
+
+The student uses a shared MLP backbone and eight expert heads. Each expert produces a 32-dimensional vector. A softmax gate reads the same observation history and assigns one weight to each expert. The encoder sums all eight outputs with those weights and applies L2 normalization. The shared actor runs on the resulting latent and latest observation. The experts mix features before action generation.
+
+### How training works
+
+1. **Collect teacher and student rollouts concurrently.** The default Go1 training configuration uses 4,096 parallel environments and 24 steps per environment per iteration. By default, 75% of the environments use the teacher latent and 25% use the student latent when calling the shared actor.
+2. **Update the actor, critic, and teacher with PPO.** The runner computes returns and advantages from the collected trajectories. The PPO update uses both groups. Gradients from the student latent are blocked in this pass so the student encoder is updated by its own training objective.
+3. **Train the student on its own rollout states.** The teacher encodes the corresponding privileged observations to supply target latents. A separate Adam optimizer updates the student backbone, expert heads, and gate using latent mean squared error plus a load-balancing penalty on average expert usage.
+4. **Export the student policy.** Deployment uses the student encoder and shared actor. TorchScript maintains the five-frame history internally, while ONNX accepts a flattened 225-value observation history. The 12 outputs represent offsets from the default joint pose, scaled by 0.25 before the position controller. The teacher encoder and critic are used during training.
+
+The [Go1 task configuration](source/go1_rl_ctsmoe/go1_rl_ctsmoe/tasks/mixed/) sets the environment and runner, and the [CTS-MoE implementation](source/rsl_rl/rsl_rl/cts_moe/) contains the model, PPO update, distillation, and exporters.
 
 ## Installation
 
@@ -36,18 +62,18 @@ uv pip install "isaaclab[isaacsim,rerun]==3.0.0" tensorboard \
 ### Install the project
 
 ```bash
-./go1_rl_moects.sh --install
-./go1_rl_moects.sh --list
+./go1_rl_ctsmoe.sh --install
+./go1_rl_ctsmoe.sh --list
 ```
 
 The installer uses the vendored RSL-RL 3.3.0, installs the task packages in editable mode, and downloads the Go1 USD and legacy actuator asset from the NVIDIA Isaac Sim 6.2 asset collection. To retry the asset step or use an existing local mirror of that collection:
 
 ```bash
-./go1_rl_moects.sh --fetch-go1-assets
-./go1_rl_moects.sh --fetch-go1-assets --asset-root /path/to/Isaac-Sim-6.2-assets
+./go1_rl_ctsmoe.sh --fetch-go1-assets
+./go1_rl_ctsmoe.sh --fetch-go1-assets --asset-root /path/to/Isaac-Sim-6.2-assets
 ```
 
-The mirror root must contain `Isaac/IsaacLab/`. The NVIDIA assets are cached under `source/go1_rl_moects/go1_rl_moects/assets/`. Go1 STL meshes are tracked with Git LFS.
+The mirror root must contain `Isaac/IsaacLab/`. The NVIDIA assets are cached under `source/go1_rl_ctsmoe/go1_rl_ctsmoe/assets/`. Go1 STL meshes are tracked with Git LFS.
 
 ## Train and replay
 
@@ -55,19 +81,19 @@ The mirror root must contain `Isaac/IsaacLab/`. The NVIDIA assets are cached und
 | --- | --- | --- |
 | `go1-flat` | PPO | Flat |
 | `go1-mixed` | PPO | Mixed |
-| `go1-mixed-moe-cts` | MoE-CTS | Mixed |
+| `go1-mixed-cts-moe` | CTS-MoE | Mixed |
 
 ```bash
 # Two-iteration training smoke
-./go1_rl_moects.sh --train --task go1-flat --physics newton_mjwarp \
+./go1_rl_ctsmoe.sh --train --task go1-flat --physics newton_mjwarp \
   --viz none --num_envs 32 --max_iterations 2 --logger tensorboard
 
 # Mixed-terrain training
-./go1_rl_moects.sh --train --task go1-mixed-moe-cts --physics newton_mjwarp \
+./go1_rl_ctsmoe.sh --train --task go1-mixed-cts-moe --physics newton_mjwarp \
   --viz none --num_envs 4096 --max_iterations 50000 agent.save_interval=2000
 
 # Replay a trained checkpoint and export the policy
-./go1_rl_moects.sh --play --task go1-mixed-moe-cts --physics newton_mjwarp \
+./go1_rl_ctsmoe.sh --play --task go1-mixed-cts-moe --physics newton_mjwarp \
   --interactive --num_envs 2 --checkpoint /path/to/model_2000.pt
 ```
 
@@ -75,18 +101,20 @@ Training outputs are stored under `logs/rsl_rl/<experiment>/<run>/`. The files `
 
 ```bash
 # Resume and save every 2000 iterations
-./go1_rl_moects.sh --train --task go1-mixed-moe-cts --resume \
+./go1_rl_ctsmoe.sh --train --task go1-mixed-cts-moe --resume \
   --checkpoint /path/to/model_50000.pt --physics newton_mjwarp --viz none \
   --num_envs 4096 --max_iterations 50000 agent.save_interval=2000
 
 # Two GPUs with 4096 parallel environments in total
-CUDA_VISIBLE_DEVICES=0,1 ./go1_rl_moects.sh --train-distributed \
-  --task go1-mixed-moe-cts --num_envs 2048 --viz none
+CUDA_VISIBLE_DEVICES=0,1 ./go1_rl_ctsmoe.sh --train-distributed \
+  --task go1-mixed-cts-moe --num_envs 2048 --viz none
 ```
 
 Newton GL interactive playback keeps stepping after termination. Use the viewer's `Reset robots` button to reset manually. Before rolling out the policy, replay writes TorchScript `policy.pt`, `policy.onnx`, and the accompanying `config.yaml` under `exported/` beside the checkpoint. To export with the display disabled, replace `--interactive` with `--viz none` and press Ctrl+C after `Exported model configuration to` appears. Both checkpoint and TorchScript files use the `.pt` extension. Pass the exported `exported/policy.pt` to MuJoCo's `--policy`.
 
 A separate RoboGauge server can evaluate policies during training. [RoboGauge setup](#robogauge)
+
+For a checkpoint produced before the rename, select `go1-mixed-cts-moe` and pass the existing checkpoint’s absolute path to `--checkpoint`. To discover checkpoints by run name in an existing experiment directory, pass its name to `--experiment_name`.
 
 ## MuJoCo Sim2Sim
 
@@ -94,11 +122,11 @@ Built-in terrains are `flat`, `stairs`, `cross_slope`, `cross_stairs`, and `race
 
 ```bash
 # Interactive flat-ground test
-./go1_rl_moects.sh --deploy-mujoco --terrain flat --interactive \
+./go1_rl_ctsmoe.sh --deploy-mujoco --terrain flat --interactive \
   --policy /path/to/exported/policy.pt
 
 # Record a ten-second stair run with a 0.5 m/s forward command
-./go1_rl_moects.sh --deploy-mujoco --terrain stairs --no-joystick \
+./go1_rl_ctsmoe.sh --deploy-mujoco --terrain stairs --no-joystick \
   --policy /path/to/exported/policy.pt --command 0.5 0 0 \
   --headless --duration 10 --save-video --video-path /tmp/go1-stairs.mp4
 ```
@@ -121,16 +149,16 @@ The [migration guide](docs/from_go2_to_go1.md#adding-another-robot) covers how t
 | [`scripts/rsl_rl/`](scripts/rsl_rl/) | training and replay entry points, CLI, video, interactive controls, and termination handling |
 | [`scripts/utils/`](scripts/utils/) | task discovery, dependency checks, Go1 asset acquisition, and VS Code settings |
 | [`scripts/tools/`](scripts/tools/) | URDF-to-USD conversion and GPU utilization helper |
-| [`source/go1_rl_moects/go1_rl_moects/assets/`](source/go1_rl_moects/go1_rl_moects/assets/) | Go1 articulation and actuator definitions, URDF, and asset provenance |
-| [`source/go1_rl_moects/go1_rl_moects/tasks/`](source/go1_rl_moects/go1_rl_moects/tasks/) | Go1 registration, flat and mixed task configurations, actuator randomization, and reward settings |
+| [`source/go1_rl_ctsmoe/go1_rl_ctsmoe/assets/`](source/go1_rl_ctsmoe/go1_rl_ctsmoe/assets/) | Go1 articulation and actuator definitions, URDF, and asset provenance |
+| [`source/go1_rl_ctsmoe/go1_rl_ctsmoe/tasks/`](source/go1_rl_ctsmoe/go1_rl_ctsmoe/tasks/) | Go1 registration, flat and mixed task configurations, actuator randomization, and reward settings |
 | [`source/locomotion_rl_lab/locomotion_rl_lab/`](source/locomotion_rl_lab/locomotion_rl_lab/) | shared environment, velocity command, terrain, observation, reward, curriculum, physics, and symmetry code |
-| [`source/rsl_rl/rsl_rl/`](source/rsl_rl/rsl_rl/) | vector environment wrapper, PPO, MoE-CTS, rollout and logging, export, and RoboGauge integration |
+| [`source/rsl_rl/rsl_rl/`](source/rsl_rl/rsl_rl/) | vector environment wrapper, PPO, CTS-MoE, rollout and logging, export, and RoboGauge integration |
 | [`deploy/deploy_mujoco/`](deploy/deploy_mujoco/) | standalone Go1 simulation, actuator and runner config, scene XMLs, input controls, and rendering |
 | [`docs/`](docs/) | CLI reference, robot migration guide, and third-party notices |
 
 ## CLI reference
 
-Run commands from the repository root after activating the Python environment. Put one shell mode first, then its options. Use `PYTHON_EXE=/path/to/python ./go1_rl_moects.sh …` to select an interpreter explicitly. The script adds the three local packages under `source/` to the Python import path.
+Run commands from the repository root after activating the Python environment. Put one shell mode first, then its options. Use `PYTHON_EXE=/path/to/python ./go1_rl_ctsmoe.sh …` to select an interpreter explicitly. The script adds the three local packages under `source/` to the Python import path.
 
 ### Script entry points
 
@@ -147,12 +175,12 @@ Run commands from the repository root after activating the Python environment. P
 | `-h`, `--help` | Show the shell overview. Also accepted after training, replay, MuJoCo, asset fetching, and VS Code generation modes. |
 
 ```bash
-./go1_rl_moects.sh --help
-./go1_rl_moects.sh --train --help
-./go1_rl_moects.sh --play --help
-./go1_rl_moects.sh --deploy-mujoco --help
-./go1_rl_moects.sh --fetch-go1-assets --help
-./go1_rl_moects.sh --generate-vscode-settings --help
+./go1_rl_ctsmoe.sh --help
+./go1_rl_ctsmoe.sh --train --help
+./go1_rl_ctsmoe.sh --play --help
+./go1_rl_ctsmoe.sh --deploy-mujoco --help
+./go1_rl_ctsmoe.sh --fetch-go1-assets --help
+./go1_rl_ctsmoe.sh --generate-vscode-settings --help
 ```
 
 Distributed training uses the same help as `--train`. Its launcher checks `CUDA_VISIBLE_DEVICES` before starting workers.
@@ -221,7 +249,7 @@ Start a separate RoboGauge server with the Go1 evaluation task registered and in
 
 | Option | Description |
 | --- | --- |
-| `--interactive` | Enable Newton GL sliders and a follow camera. Selects `newton_gl` and real-time pacing. Defaults to two environments, which is also the minimum for interactive MoE-CTS. |
+| `--interactive` | Enable Newton GL sliders and a follow camera. Selects `newton_gl` and real-time pacing. Defaults to two environments, which is also the minimum for interactive CTS-MoE. |
 | `--hold-on-termination` | Shortcut for interactive playback with manual resets. Simulation keeps stepping after termination. |
 | `--pause-on-termination` | Enable interactive mode and pause when termination triggers. Use the viewer reset button to resume. |
 | `--auto-reset`, `--no-hold-on-termination` | Automatically reset terminated environments when combined with `--interactive`. |
@@ -270,4 +298,4 @@ python scripts/tools/maintain_utilization.py --help
 
 ## Credits
 
-This repository builds on [Go2 RL Lab](https://github.com/wty-yy/go2_rl_lab/tree/lab3.0), [Isaac Lab](https://github.com/isaac-sim/IsaacLab), and [RSL-RL](https://github.com/leggedrobotics/rsl_rl). See [LICENSE](LICENSE), [third-party notices](docs/licenses/), and [Go1 asset provenance](source/go1_rl_moects/go1_rl_moects/assets/SOURCES.md).
+This repository builds on [Go2 RL Lab](https://github.com/wty-yy/go2_rl_lab/tree/lab3.0), [Isaac Lab](https://github.com/isaac-sim/IsaacLab), and [RSL-RL](https://github.com/leggedrobotics/rsl_rl). See [LICENSE](LICENSE), [third-party notices](docs/licenses/), and [Go1 asset provenance](source/go1_rl_ctsmoe/go1_rl_ctsmoe/assets/SOURCES.md).

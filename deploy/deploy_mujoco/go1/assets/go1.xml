@@ -1,6 +1,6 @@
 <mujoco model="go1">
-  <!-- Adapted from the workspace Go1 MJCF. Mesh license is in source/go1_rl_moects/go1_rl_moects/assets/urdf/LICENSE. -->
-  <compiler angle="radian" meshdir="../../../../source/go1_rl_moects/go1_rl_moects/assets/urdf/meshes" autolimits="true" />
+  <!-- Adapted from the workspace Go1 MJCF. Mesh license is in source/go1_rl_ctsmoe/go1_rl_ctsmoe/assets/urdf/LICENSE. -->
+  <compiler angle="radian" meshdir="../../../../source/go1_rl_ctsmoe/go1_rl_ctsmoe/assets/urdf/meshes" autolimits="true" />
   <visual>
     <headlight ambient="0.5 0.5 0.5" diffuse="0.8 0.8 0.8" specular="0.3 0.3 0.3" />
   </visual>

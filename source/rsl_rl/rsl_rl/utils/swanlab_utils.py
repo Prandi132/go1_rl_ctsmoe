@@ -44,7 +44,7 @@ class SwanlabSummaryWriter(TensorboardSummaryWriter):
         try:
             project = cfg["swanlab_project"]
         except KeyError:
-            raise KeyError("Please specify swanlab_project in the runner config, e.g. go1_rl_moects.") from None
+            raise KeyError("Please specify swanlab_project in the runner config, e.g. go1_rl_ctsmoe.") from None
 
         # Initialize SwanLab. The run mode and API host follow SwanLab's own
         # configuration, e.g. SWANLAB_MODE=offline or a self-hosted SWANLAB_API_HOST.

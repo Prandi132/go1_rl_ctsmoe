@@ -45,7 +45,7 @@ def configure_video_writer() -> None:
         import imageio_ffmpeg  # noqa: F401
     except ImportError as exc:
         raise ImportError(
-            "Video recording requires the video extra: python -m pip install -e 'source/go1_rl_moects[video]'"
+            "Video recording requires the video extra: python -m pip install -e 'source/go1_rl_ctsmoe[video]'"
         ) from exc
     from isaaclab.envs.utils import video_recorder
 

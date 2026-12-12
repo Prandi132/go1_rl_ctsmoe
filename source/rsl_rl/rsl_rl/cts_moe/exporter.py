@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Tianyang Wu
 # SPDX-License-Identifier: MIT
 
-"""Deployment exporters for the student MoE-CTS policy."""
+"""Deployment exporters for the student CTS-MoE policy."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import torch
 import onnx
 
 
-class TorchMoeCtsHistoryExporter(torch.nn.Module):
+class TorchCtsMoeHistoryExporter(torch.nn.Module):
     """Export student inference with internally maintained term-wise history."""
 
     def __init__(
@@ -24,7 +24,7 @@ class TorchMoeCtsHistoryExporter(torch.nn.Module):
         super().__init__()
         for attribute in ("actor", "student_moe_encoder", "num_actions", "num_single_obs", "num_actor_obs"):
             if not hasattr(policy, attribute):
-                raise ValueError(f"MoE-CTS policy is missing required attribute {attribute!r}.")
+                raise ValueError(f"CTS-MoE policy is missing required attribute {attribute!r}.")
 
         self.actor = copy.deepcopy(policy.actor)
         self.student_moe_encoder = copy.deepcopy(policy.student_moe_encoder)
@@ -48,7 +48,7 @@ class TorchMoeCtsHistoryExporter(torch.nn.Module):
         if single_obs.shape[-1] != self.num_single_obs:
             raise ValueError(f"Expected single_obs dimension {self.num_single_obs}, got {single_obs.shape[-1]}.")
         if single_obs.shape[0] != 1:
-            raise ValueError("TorchScript MoE-CTS deployment supports batch size 1 only.")
+            raise ValueError("TorchScript CTS-MoE deployment supports batch size 1 only.")
 
         next_history = self.obs_history.clone()
         history_offset = 0
@@ -84,7 +84,7 @@ class TorchMoeCtsHistoryExporter(torch.nn.Module):
         torch.jit.script(self).save(os.path.join(path, filename))
 
 
-class OnnxMoeCtsExporter(torch.nn.Module):
+class OnnxCtsMoeExporter(torch.nn.Module):
     """Export stateless student inference from a complete observation history."""
 
     def __init__(
@@ -163,8 +163,8 @@ def export_policy_as_jit(
     path: str,
     filename: str = "policy.pt",
 ) -> None:
-    """Export a stateful, single-frame student MoE-CTS policy."""
-    TorchMoeCtsHistoryExporter(policy, actor_obs_normalizer, single_obs_normalizer).export(path, filename)
+    """Export a stateful, single-frame student CTS-MoE policy."""
+    TorchCtsMoeHistoryExporter(policy, actor_obs_normalizer, single_obs_normalizer).export(path, filename)
 
 
 def export_policy_as_onnx(
@@ -175,8 +175,8 @@ def export_policy_as_onnx(
     filename: str = "policy.onnx",
     verbose: bool = False,
 ) -> None:
-    """Export a stateless student MoE-CTS policy using stacked observations."""
-    OnnxMoeCtsExporter(policy, actor_obs_normalizer, single_obs_normalizer, verbose).export(path, filename)
+    """Export a stateless student CTS-MoE policy using stacked observations."""
+    OnnxCtsMoeExporter(policy, actor_obs_normalizer, single_obs_normalizer, verbose).export(path, filename)
 
 
 def _history_length(num_actor_obs: int, num_single_obs: int) -> int:
@@ -195,8 +195,8 @@ def _feature_dimensions(num_single_obs: int, num_actions: int) -> list[int]:
 
 
 __all__ = [
-    "OnnxMoeCtsExporter",
-    "TorchMoeCtsHistoryExporter",
+    "OnnxCtsMoeExporter",
+    "TorchCtsMoeHistoryExporter",
     "export_policy_as_jit",
     "export_policy_as_onnx",
 ]

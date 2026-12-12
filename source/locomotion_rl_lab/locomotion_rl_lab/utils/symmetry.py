@@ -160,7 +160,7 @@ class QuadrupedSymmetry:
         student_samples: int,
         device: torch.device | str,
     ) -> torch.Tensor:
-        """Mark original samples in a segmented, symmetry-augmented MoE-CTS batch."""
+        """Mark original samples in a segmented, symmetry-augmented CTS-MoE batch."""
         mask = torch.zeros(
             (teacher_samples + student_samples) * self.num_aug,
             dtype=torch.bool,
@@ -230,7 +230,7 @@ class QuadrupedSymmetry:
         )
 
 
-    def augment_moe_cts_batch(
+    def augment_cts_moe_batch(
         self,
         obs_batch: TensorDict,
         actions_batch: torch.Tensor,
@@ -275,8 +275,8 @@ class QuadrupedSymmetry:
             torch.cat([teacher_sigma, student_sigma], dim=0),
         )
 
-    def augment_moe_cts_batch_generator(self, generator, teacher_samples: int):
-        """Apply segmented MoE-CTS augmentation to every storage mini-batch."""
+    def augment_cts_moe_batch_generator(self, generator, teacher_samples: int):
+        """Apply segmented CTS-MoE augmentation to every storage mini-batch."""
         for batch in generator:
             (
                 obs_batch,
@@ -288,7 +288,7 @@ class QuadrupedSymmetry:
                 old_mu_batch,
                 old_sigma_batch,
             ) = batch
-            augmented = self.augment_moe_cts_batch(
+            augmented = self.augment_cts_moe_batch(
                 obs_batch,
                 actions_batch,
                 target_values_batch,

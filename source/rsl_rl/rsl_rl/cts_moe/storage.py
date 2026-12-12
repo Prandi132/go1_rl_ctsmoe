@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Tianyang Wu
 # SPDX-License-Identifier: MIT
 
-"""Teacher/student rollout storage for MoE-CTS."""
+"""Teacher/student rollout storage for CTS-MoE."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from tensordict import TensorDict
 from rsl_rl.base.storage import RolloutStorage
 
 
-class MoeCtsRolloutStorage(RolloutStorage):
+class CtsMoeRolloutStorage(RolloutStorage):
     """PPO rollout data arranged as contiguous teacher and student segments."""
 
     class Transition(RolloutStorage.Transition):
@@ -58,7 +58,7 @@ class MoeCtsRolloutStorage(RolloutStorage):
         }
         missing = [name for name, value in required.items() if value is None]
         if missing:
-            raise ValueError(f"MoE-CTS transition fields must be populated before storage: {missing}.")
+            raise ValueError(f"CTS-MoE transition fields must be populated before storage: {missing}.")
         assert transition.values is not None
         assert transition.actions_log_prob is not None
         assert transition.action_mean is not None
@@ -101,7 +101,7 @@ class MoeCtsRolloutStorage(RolloutStorage):
         teacher_indices, student_indices = batch_indices
         if teacher_indices.shape != (teacher_samples,) or student_indices.shape != (student_samples,):
             raise ValueError(
-                "MoE-CTS batch indices do not match the rollout sample counts; "
+                "CTS-MoE batch indices do not match the rollout sample counts; "
                 f"got {tuple(teacher_indices.shape)} and {tuple(student_indices.shape)}, "
                 f"expected {(teacher_samples,)} and {(student_samples,)}."
             )
@@ -140,4 +140,4 @@ class MoeCtsRolloutStorage(RolloutStorage):
                 )
 
 
-__all__ = ["MoeCtsRolloutStorage"]
+__all__ = ["CtsMoeRolloutStorage"]

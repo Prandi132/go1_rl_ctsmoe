@@ -1,4 +1,4 @@
-"""Newton GL controls for `./go1_rl_moects.sh --play --interactive`."""
+"""Newton GL controls for `./go1_rl_ctsmoe.sh --play --interactive`."""
 
 from __future__ import annotations
 

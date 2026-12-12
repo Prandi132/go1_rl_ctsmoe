@@ -1,7 +1,7 @@
 """Robot binding and domain randomization for the Go1 tasks."""
 
-from go1_rl_moects.assets import DELAY_STEPS
-from go1_rl_moects.assets.go1 import GO1_BASE_LINK_NAME, GO1_CFG
+from go1_rl_ctsmoe.assets import DELAY_STEPS
+from go1_rl_ctsmoe.assets.go1 import GO1_BASE_LINK_NAME, GO1_CFG
 from locomotion_rl_lab.envs.velocity import EventCfg, RobotEnvCfg
 
 GO1_TRAIN_NUM_ENVS = 4096

@@ -1,6 +1,6 @@
 # Go1 assets
 
-Run `./go1_rl_moects.sh --fetch-go1-assets` to fetch the NVIDIA USD layers and legacy actuator weights during local setup.
+Run `./go1_rl_ctsmoe.sh --fetch-go1-assets` to fetch the NVIDIA USD layers and legacy actuator weights during local setup.
 
 - `usd/go1.usd` and `usd/Props/instanceable_meshes.usd` come from `Isaac/IsaacLab/Robots/Unitree/Go1` in the Isaac Sim 6.2 asset collection. Keep the `Props` directory next to `go1.usd` so the USD reference resolves. `OmniPBR.mdl` is a renderer-provided MDL module.
 - `actuators/unitree_go1.pt` comes from `Isaac/IsaacLab/ActuatorNets/Unitree` in the same collection. Isaac Lab's Go1 actuator configuration credits [Walk These Ways](https://github.com/Improbable-AI/walk-these-ways) for the MLP.

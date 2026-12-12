@@ -8,10 +8,10 @@
 """Train robot policies with the vendored RSL-RL runners.
 
 Quick Start:
-    ./go1_rl_moects.sh --train --task go1-flat
+    ./go1_rl_ctsmoe.sh --train --task go1-flat
 
 Full Command:
-    ./go1_rl_moects.sh --train --task go1-flat --num_envs 4096 \
+    ./go1_rl_ctsmoe.sh --train --task go1-flat --num_envs 4096 \
         --max_iterations 50000 --physics newton_mjwarp
 
 Notes:
@@ -149,7 +149,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlBaseRunnerCfg) -> None:
     )
 
     if args_cli.task.startswith("go1-"):
-        from go1_rl_moects.tasks.robot_cfg import configure_go1_actuator_randomization
+        from go1_rl_ctsmoe.tasks.robot_cfg import configure_go1_actuator_randomization
 
         configure_go1_actuator_randomization(
             env_cfg,
@@ -159,7 +159,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlBaseRunnerCfg) -> None:
         )
 
     if args_cli.task.startswith("go1-") and not args_cli.original_curriculum:
-        from go1_rl_moects.tasks.robot_cfg import configure_go1_training_schedule
+        from go1_rl_ctsmoe.tasks.robot_cfg import configure_go1_training_schedule
 
         world_size = int(os.environ.get("WORLD_SIZE", "1")) if args_cli.distributed else 1
         configure_go1_training_schedule(env_cfg, rollout_steps=agent_cfg.num_steps_per_env, world_size=world_size)

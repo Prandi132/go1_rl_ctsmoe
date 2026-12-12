@@ -2,7 +2,7 @@
 
 from isaaclab.utils.configclass import configclass
 
-from locomotion_rl_lab.envs.rsl_rl_cfg import VelocityMoECTSRunnerCfg, VelocityPPORunnerCfg
+from locomotion_rl_lab.envs.rsl_rl_cfg import VelocityCTSMoERunnerCfg, VelocityPPORunnerCfg
 
 
 @configclass
@@ -11,5 +11,5 @@ class Go1MixedPPORunnerCfg(VelocityPPORunnerCfg):
 
 
 @configclass
-class Go1MixedMoECTSRunnerCfg(VelocityMoECTSRunnerCfg):
-    """Use the reference mixed-terrain MoE-CTS settings for Go1."""
+class Go1MixedCTSMoERunnerCfg(VelocityCTSMoERunnerCfg):
+    """Use the reference mixed-terrain CTS-MoE settings for Go1."""

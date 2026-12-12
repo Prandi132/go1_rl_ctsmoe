@@ -8,10 +8,10 @@
 """Play and export a trained RSL-RL policy.
 
 Quick Start:
-    ./go1_rl_moects.sh --play --task go1-flat --checkpoint path/to/model.pt --viz newton_gl
+    ./go1_rl_ctsmoe.sh --play --task go1-flat --checkpoint path/to/model.pt --viz newton_gl
 
 Full Command:
-    ./go1_rl_moects.sh --play --task go1-flat --checkpoint path/to/model.pt \
+    ./go1_rl_ctsmoe.sh --play --task go1-flat --checkpoint path/to/model.pt \
         --num_envs 4 --physics newton_mjwarp --video --video_length 200
 
 Notes:
@@ -80,7 +80,7 @@ if args_cli.interactive:
     args_cli.real_time = True
     if args_cli.num_envs is None:
         args_cli.num_envs = 2
-    min_envs = 2 if args_cli.task.endswith("-moe-cts") else 1
+    min_envs = 2 if args_cli.task.endswith("-cts-moe") else 1
     if args_cli.num_envs < min_envs:
         parser.error(f"{args_cli.task} interactive playback requires --num_envs >= {min_envs}.")
 port_args.validate_rerun_port_args(parser, args_cli)
@@ -208,7 +208,7 @@ def main() -> None:
             actuator = robot_cfg.get("actuators", {}).get("base_legs", {})
             actuator_class = actuator.get("class_type", "")
             actuator_name = actuator_class.rsplit(":", 1)[-1]
-            from go1_rl_moects.assets.go1_actuator import GO1_ACTUATOR_CFG, GO1_PD_ACTUATOR_TYPES
+            from go1_rl_ctsmoe.assets.go1_actuator import GO1_ACTUATOR_CFG, GO1_PD_ACTUATOR_TYPES
 
             actuator_type = GO1_PD_ACTUATOR_TYPES.get(actuator_name)
             if actuator_type is not None:
@@ -226,7 +226,7 @@ def main() -> None:
                 )
                 print(f"[INFO] Using {actuator_name} recorded in the Go1 training configuration.")
             elif actuator_name in {"ActuatorNetMLP", "Go1ActuatorNetMLP"}:
-                from go1_rl_moects.assets.go1_actuator import (
+                from go1_rl_ctsmoe.assets.go1_actuator import (
                     LEGACY_GO1_ACTUATOR_CFG,
                     LEGACY_GO1_DELAYED_MLP_ACTUATOR_CFG,
                 )

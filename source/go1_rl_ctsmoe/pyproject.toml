@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "go1_rl_moects"
+name = "go1_rl_ctsmoe"
 version = "0.1.0"
-description = "go1_rl_moects: Unitree Go1 locomotion tasks for Isaac Lab."
+description = "go1_rl_ctsmoe: Unitree Go1 locomotion tasks for Isaac Lab."
 requires-python = ">=3.12"
 dependencies = ["locomotion_rl_lab>=0.1.0"]
 
@@ -21,10 +21,10 @@ mujoco = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["go1_rl_moects*"]
+include = ["go1_rl_ctsmoe*"]
 
 [tool.setuptools.package-data]
-go1_rl_moects = [
+go1_rl_ctsmoe = [
     "assets/SOURCES.md",
     "assets/actuators/*.pt",
     "assets/urdf/*.urdf",

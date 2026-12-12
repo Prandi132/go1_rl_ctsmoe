@@ -56,7 +56,7 @@ def load_config(path: Path) -> dict:
 
 def resolve_policy_path(raw_path: str, config_path: Path) -> Path:
     """Resolve a policy path relative to the repository or the config file."""
-    expanded = raw_path.replace("{GO1_RL_MOECTS_ROOT_DIR}", str(REPOSITORY_ROOT))
+    expanded = raw_path.replace("{GO1_RL_CTSMOE_ROOT_DIR}", str(REPOSITORY_ROOT))
     policy_path = Path(expanded).expanduser()
     if not policy_path.is_absolute():
         repository_relative = REPOSITORY_ROOT / policy_path

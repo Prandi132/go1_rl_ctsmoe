@@ -1,4 +1,4 @@
-"""Disable automatic resets in `./go1_rl_moects.sh --play --interactive`."""
+"""Disable automatic resets in `./go1_rl_ctsmoe.sh --play --interactive`."""
 
 import torch
 from tensordict import TensorDict

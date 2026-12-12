@@ -59,10 +59,10 @@ class RslRlBaseRunnerCfg:
     logger: Literal["tensorboard", "swanlab", "wandb"] = "tensorboard"
     """The logging backend."""
 
-    wandb_project: str = "go1_rl_moects"
+    wandb_project: str = "go1_rl_ctsmoe"
     """The Weights & Biases project name."""
 
-    swanlab_project: str = "go1_rl_moects"
+    swanlab_project: str = "go1_rl_ctsmoe"
     """The SwanLab project name."""
 
     resume: bool = False

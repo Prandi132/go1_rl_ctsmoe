@@ -1,10 +1,10 @@
 """Generate Isaac Lab VS Code settings and this project's Pyright import paths.
 
 Quick Start:
-    ./go1_rl_moects.sh --generate-vscode-settings
+    ./go1_rl_ctsmoe.sh --generate-vscode-settings
 
 Full Command:
-    ./go1_rl_moects.sh --generate-vscode-settings --verbose
+    ./go1_rl_ctsmoe.sh --generate-vscode-settings --verbose
 
 Notes:
     Run in the configured Isaac Lab 3.0 Python environment.
@@ -24,7 +24,7 @@ import tomllib
 from importlib.util import find_spec
 from pathlib import Path
 
-PROJECT_EXTRA_PATHS = ("source/rsl_rl", "source/locomotion_rl_lab", "source/go1_rl_moects")
+PROJECT_EXTRA_PATHS = ("source/rsl_rl", "source/locomotion_rl_lab", "source/go1_rl_ctsmoe")
 ISAACSIM_MISSING_WARNING = "[WARN] Isaac Sim was not found; simulator extension paths were not added."
 
 

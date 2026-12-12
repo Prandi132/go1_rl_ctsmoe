@@ -7,7 +7,7 @@ import torch
 
 from common.actuation import PositionTargetDelay
 from common.mujoco import load_config, resolve_policy_path
-from go1_rl_moects.assets import EFFORT_LIMIT, KD, KP, VELOCITY_LIMIT, clip_effort, clip_fixed_effort, clip_legacy_effort
+from go1_rl_ctsmoe.assets import EFFORT_LIMIT, KD, KP, VELOCITY_LIMIT, clip_effort, clip_fixed_effort, clip_legacy_effort
 
 
 def build_actuator(config: dict, config_path: Path, joint_names: list[str], policy_path: Path | None):

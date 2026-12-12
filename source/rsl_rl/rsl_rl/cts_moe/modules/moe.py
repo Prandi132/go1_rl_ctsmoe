@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Tianyang Wu
 # SPDX-License-Identifier: MIT
 
-"""Mixture-of-experts network components used by MoE-CTS."""
+"""Mixture-of-experts network components used by CTS-MoE."""
 
 from __future__ import annotations
 

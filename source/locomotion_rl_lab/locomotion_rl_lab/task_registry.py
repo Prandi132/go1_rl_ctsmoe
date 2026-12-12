@@ -5,7 +5,7 @@ from types import ModuleType
 
 
 DEFAULT_TASK = "go1-flat"
-ROBOT_TASK_PACKAGES = ("go1_rl_moects.tasks",)
+ROBOT_TASK_PACKAGES = ("go1_rl_ctsmoe.tasks",)
 
 
 def register_robot_tasks() -> tuple[ModuleType, ...]:

@@ -3,8 +3,8 @@
 from isaaclab.managers import RewardTermCfg, SceneEntityCfg
 from isaaclab.utils.configclass import configclass
 
-from go1_rl_moects.tasks.mixed.rewards import StillFootSupport
-from go1_rl_moects.tasks.robot_cfg import GO1_TRAIN_NUM_ENVS, configure_go1
+from go1_rl_ctsmoe.tasks.mixed.rewards import StillFootSupport
+from go1_rl_ctsmoe.tasks.robot_cfg import GO1_TRAIN_NUM_ENVS, configure_go1
 from locomotion_rl_lab.envs.velocity import FOOT_LINK_NAMES, RewardsCfg, RobotEnvCfg, RobotPlayEnvCfg
 
 

@@ -1,4 +1,4 @@
-"""Fetch Go1 runtime assets. Run `./go1_rl_moects.sh --fetch-go1-assets`."""
+"""Fetch Go1 runtime assets. Run `./go1_rl_ctsmoe.sh --fetch-go1-assets`."""
 
 import argparse
 import os
@@ -10,7 +10,7 @@ from urllib.request import urlopen
 
 
 DEFAULT_ASSET_ROOT = "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2"
-DESTINATION = Path(__file__).resolve().parents[2] / "source/go1_rl_moects/go1_rl_moects/assets"
+DESTINATION = Path(__file__).resolve().parents[2] / "source/go1_rl_ctsmoe/go1_rl_ctsmoe/assets"
 ASSETS = (
     ("Robots/Unitree/Go1/Props/instanceable_meshes.usd", "usd/Props/instanceable_meshes.usd"),
     ("Robots/Unitree/Go1/go1.usd", "usd/go1.usd"),

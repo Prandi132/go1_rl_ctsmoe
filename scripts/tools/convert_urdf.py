@@ -5,7 +5,7 @@ Quick Start:
 
 Full Command:
     python scripts/tools/convert_urdf.py \
-        source/go1_rl_moects/go1_rl_moects/assets/urdf/go1.urdf \
+        source/go1_rl_ctsmoe/go1_rl_ctsmoe/assets/urdf/go1.urdf \
         /tmp/go1_converted.usd --viz none
 
 Notes:

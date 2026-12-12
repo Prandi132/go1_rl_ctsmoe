@@ -34,7 +34,7 @@ class OptionalDependencyInstaller:
 
     def __init__(self, extra: str) -> None:
         """Load the selected optional dependency group from project metadata."""
-        project_file = Path(__file__).resolve().parents[2] / "source/go1_rl_moects/pyproject.toml"
+        project_file = Path(__file__).resolve().parents[2] / "source/go1_rl_ctsmoe/pyproject.toml"
         with project_file.open("rb") as stream:
             project = tomllib.load(stream)
         self.extra = extra

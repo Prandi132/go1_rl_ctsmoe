@@ -1,4 +1,4 @@
-# MuJoCo configuration for policies exported by go1_rl_moects.
+# MuJoCo configuration for policies exported by go1_rl_ctsmoe.
 # An explicit --policy takes precedence. Otherwise use the newest Go1 export.
 policy_path: null
 allow_standing_preview: true
@@ -19,7 +19,7 @@ solver_iterations: 100
 line_search_iterations: 50
 
 motor:
-  # Sim2Sim uses PD. Nominal gains and joint limits come from go1_rl_moects.assets.
+  # Sim2Sim uses PD. Nominal gains and joint limits come from go1_rl_ctsmoe.assets.
   # Use training to restore the effort model selected by the export metadata.
   effort_model: fixed
   # Keep the default Sim2Sim run deterministic. One step is 5 ms.

@@ -15,19 +15,19 @@ from tensordict import TensorDict
 
 from rsl_rl.base.base_algorithm import BaseAlgorithm
 
-from .modules import ActorCriticMoECTS
-from .storage import MoeCtsRolloutStorage
+from .modules import ActorCriticCTSMoE
+from .storage import CtsMoeRolloutStorage
 
 
-class MoECTS(BaseAlgorithm):
+class CTSMoE(BaseAlgorithm):
     """Concurrent Teacher-Student algorithm with a mixture-of-experts student."""
 
-    policy: ActorCriticMoECTS
+    policy: ActorCriticCTSMoE
 
     def __init__(
         self,
-        policy: ActorCriticMoECTS,
-        storage: MoeCtsRolloutStorage,
+        policy: ActorCriticCTSMoE,
+        storage: CtsMoeRolloutStorage,
         num_envs: int,
         num_learning_epochs: int = 5,
         num_mini_batches: int = 4,
@@ -51,14 +51,14 @@ class MoECTS(BaseAlgorithm):
         symmetry: Any | None = None,
         multi_gpu_cfg: dict[str, int] | None = None,
     ) -> None:
-        if not isinstance(policy, ActorCriticMoECTS):
-            raise TypeError(f"MoECTS requires ActorCriticMoECTS, got {type(policy).__name__}.")
+        if not isinstance(policy, ActorCriticCTSMoE):
+            raise TypeError(f"CTSMoE requires ActorCriticCTSMoE, got {type(policy).__name__}.")
         if not 0.0 < teacher_env_ratio < 1.0:
             raise ValueError(f"teacher_env_ratio must be in (0, 1), got {teacher_env_ratio}.")
 
         super().__init__(policy, learning_rate, device, multi_gpu_cfg)
         self.storage = storage
-        self.transition = MoeCtsRolloutStorage.Transition()
+        self.transition = CtsMoeRolloutStorage.Transition()
         self.symmetry = symmetry
 
         expected_teacher_envs = max(int(num_envs * teacher_env_ratio), 1)
@@ -69,7 +69,7 @@ class MoECTS(BaseAlgorithm):
         self.teacher_num_envs = expected_teacher_envs
         self.student_num_envs = int(num_envs - expected_teacher_envs)
         if self.student_num_envs < 1:
-            raise ValueError("MoE-CTS requires at least one student environment.")
+            raise ValueError("CTS-MoE requires at least one student environment.")
         self.teacher_env_idxs, self.student_env_idxs = _split_environment_indices(
             num_envs,
             self.teacher_num_envs,
@@ -215,7 +215,7 @@ class MoECTS(BaseAlgorithm):
             original_mask,
         )
         if num_updates == 0:
-            raise RuntimeError("MoE-CTS received no PPO mini-batches.")
+            raise RuntimeError("CTS-MoE received no PPO mini-batches.")
 
         # The distributed gradient reducer walks every policy parameter. Clear the
         # PPO gradients so the student-only pass cannot reduce stale actor/critic
@@ -227,7 +227,7 @@ class MoECTS(BaseAlgorithm):
         )
         if student_updates != num_updates:
             raise RuntimeError(
-                f"MoE-CTS generated {num_updates} PPO mini-batches but {student_updates} student mini-batches."
+                f"CTS-MoE generated {num_updates} PPO mini-batches but {student_updates} student mini-batches."
             )
 
         totals.update(student_totals)
@@ -361,7 +361,7 @@ class MoECTS(BaseAlgorithm):
             batch_indices=batch_indices,
         )
         if self.symmetry is not None:
-            generator = self.symmetry.augment_moe_cts_batch_generator(generator, teacher_samples)
+            generator = self.symmetry.augment_cts_moe_batch_generator(generator, teacher_samples)
         return generator
 
     def _batch_policy_results(
@@ -434,4 +434,4 @@ def _split_environment_indices(
     return teacher_indices, student_indices
 
 
-__all__ = ["MoECTS"]
+__all__ = ["CTSMoE"]
