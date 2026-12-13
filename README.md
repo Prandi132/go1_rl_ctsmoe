@@ -135,7 +135,7 @@ Headless video still needs an offscreen graphics context. Go1 MuJoCo uses PD and
 
 ## Go1 hardware deployment
 
-Use the separate C++ deployment project to run the policy on the Unitree Go1 onboard computer. Bring `exported/policy.onnx` and its matching `exported/config.yaml` from the same export. The deployment guide covers building the controller, installing the policy, and running the offline check. For a new `go1-mixed-cts-moe` export, use a controller version that accepts that task ID. [Go1 C++ deployment guide](https://github.com/Prandi132/go1_cpp_deploy/blob/main/README.md)
+Use the separate C++ deployment project to run the policy on the Unitree Go1 onboard computer. Bring `exported/policy.onnx` and its matching `exported/config.yaml` from the same export. The deployment guide covers building the controller, installing the policy, and running the offline check. For a new `go1-mixed-cts-moe` export, use a controller version that accepts that task ID. [Go1 C++ deployment repository](https://github.com/Prandi132/go1_cpp_deploy/tree/main)
 
 ## What changed for Go1
 
