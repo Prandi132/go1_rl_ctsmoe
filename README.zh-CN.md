@@ -135,7 +135,7 @@ Newton GL 互动回放默认在触发终止后继续仿真，通过界面的 `Re
 
 ## Go1 真机部署
 
-将同一次导出的 `exported/policy.onnx` 和配套的 `exported/config.yaml` 交给独立的 Go1 C++ 部署程序，即可按该仓库的说明在 Go1 机载电脑上安装策略并进行离线检查。新导出的 `go1-mixed-cts-moe` 策略需要使用支持该任务 ID 的控制器版本。[Go1 C++ 部署仓库](https://github.com/Prandi132/go1_cpp_deploy/tree/main)
+将策略导出后，把同一次生成的 `exported/policy.onnx` 和配套的 `exported/config.yaml` 一起复制到 C++ 部署项目的 `policies/` 对应档位目录。按部署仓库的说明完成离线检查，即可在 Go1 机载电脑上运行。 [Go1 C++ 部署仓库](https://github.com/Prandi132/go1_cpp_deploy/tree/main)
 
 ## 相对原 Go2 项目的修改
 
