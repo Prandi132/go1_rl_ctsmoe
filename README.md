@@ -133,6 +133,10 @@ Built-in terrains are `flat`, `stairs`, `cross_slope`, `cross_stairs`, and `race
 
 Headless video still needs an offscreen graphics context. Go1 MuJoCo uses PD and fixed torque caps by default. Set `motor.effort_model: training` in a custom runner configuration to select the training effort model from the export metadata. [All MuJoCo options](#mujoco-sim2sim-options)
 
+## Go1 hardware deployment
+
+Use the separate C++ deployment project to run the policy on the Unitree Go1 onboard computer. Bring `exported/policy.onnx` and its matching `exported/config.yaml` from the same export. The deployment guide covers building the controller, installing the policy, and running the offline check. For a new `go1-mixed-cts-moe` export, use a controller version that accepts that task ID. [Go1 C++ deployment guide](https://github.com/Prandi132/go1_cpp_deploy/blob/main/README.md)
+
 ## What changed for Go1
 
 - **Standing support reward.** The mixed-terrain tasks can penalize each foot for insufficient upward support after the robot has received a near-zero command for 0.2 s. Each foot below 5 N contributes to the penalty on all terrain types. This targets the observed one-foot lift while standing. The B experiments enabled it with `env.rewards.still_foot_support.weight=-0.5`. Its default weight is zero.

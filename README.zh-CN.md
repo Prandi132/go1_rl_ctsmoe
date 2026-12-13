@@ -133,6 +133,10 @@ Newton GL 互动回放默认在触发终止后继续仿真，通过界面的 `Re
 
 无窗口录像仍需要可用的离屏渲染环境。Go1 MuJoCo 默认使用 PD 和固定力矩限幅。自定义运行器配置中可设置 `motor.effort_model: training`，按导出元数据选择训练力矩模型。[MuJoCo 全部参数](#mujoco-sim2sim-参数)
 
+## Go1 真机部署
+
+将同一次导出的 `exported/policy.onnx` 和配套的 `exported/config.yaml` 交给独立的 Go1 C++ 部署程序，即可按该仓库的说明在 Go1 机载电脑上安装策略并进行离线检查。新导出的 `go1-mixed-cts-moe` 策略需要使用支持该任务 ID 的控制器版本。[Go1 C++ 中文部署指南](https://github.com/Prandi132/go1_cpp_deploy/blob/main/README.zh-CN.md)
+
 ## 相对原 Go2 项目的修改
 
 - **静止四脚承重奖励。** 针对零指令下某只脚悬空的问题，混合地形任务新增 `still_foot_support`。近零速度指令持续至少 0.2 秒后，对每只脚低于 5 N 的向上支撑力施加惩罚，所有地形适用。B 组用 `env.rewards.still_foot_support.weight=-0.5` 启用，默认权重为 0。
